@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "442826513204",
+    "project_id": "rickcoinskanymjan",
+    "storage_bucket": "rickcoinskanymjan.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:442826513204:android:08d23b308052a66347e361",
+        "android_client_info": {
+          "package_name": "com.example.rickcoinskanymjan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDzBaMg5IM_MoDZgVFRo81G1vHkSGr7F2o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
