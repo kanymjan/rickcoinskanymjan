@@ -1,7 +1,8 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../states/user_provider.dart';
+import '../providers/user_provider.dart';
 
 
 class TopBarWidget extends StatelessWidget {
@@ -14,8 +15,16 @@ class TopBarWidget extends StatelessWidget {
     final auth = FirebaseAuth.instance;
     final currentUser = auth.currentUser;
     final userProvider = context.watch<UserProvider>();
-    // Note: currentRoute is defined in your image but not used in the visible UI logic
-    // final currentRoute = ModalRoute.of(context)?.settings.name;
+    final bool isLoggedIn = currentUser != null;
+    final bool isLoading = userProvider.isLoading;
+    final String? avatarUrl = userProvider.userData?.avatar;
+    final bool hasAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
+
+    // Display name logic: show real name, or loading spinner label, or fallback
+    final String nickname = userProvider.userData?.nickname ?? '';
+    final String displayName = nickname.isNotEmpty
+        ? nickname
+        : (isLoading ? "Загрузка..." : (isLoggedIn ? "Мой профиль" : "Гость"));
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
@@ -24,20 +33,26 @@ class TopBarWidget extends StatelessWidget {
         children: [
           GestureDetector(
             onTap: () {
-              if (currentUser == null) {
-                Navigator.pushNamed(context, '/login');
-              } else {
-                // Handle profile tap if needed
-              }
+              if (!isLoggedIn) Navigator.pushNamed(context, '/login');
             },
-            child: CircleAvatar(
-              radius: 30,
-              backgroundColor: Colors.grey[300],
-              backgroundImage: (currentUser == null ||
-                  userProvider.userData?.avatar == null ||
-                  userProvider.userData!.avatar.isEmpty)
-                  ? const AssetImage("assets/images/who_is_photo.jpg") as ImageProvider
-                  : NetworkImage(userProvider.userData!.avatar),
+            child: Stack(
+              children: [
+                _buildAvatar(isLoading, isLoggedIn, hasAvatar, avatarUrl),
+                if (isLoggedIn && !isLoading && hasAvatar)
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF4ECDC4),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFF1A1A2E), width: 1.5),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(width: 16),
@@ -47,22 +62,23 @@ class TopBarWidget extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  (currentUser == null) ? "Click avatar\nto login" : "User name:",
-                  style: const TextStyle(fontSize: 12),
+                  isLoggedIn ? "Добро пожаловать," : "Нажмите для входа",
+                  style: const TextStyle(fontSize: 11, color: Colors.white54),
                 ),
                 Text(
-                  userProvider.userData?.nickname ?? "Guest",
-                  style: const TextStyle(
+                  displayName,
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
+                    color: isLoading ? Colors.white54 : Colors.white,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (currentUser != null)
+                if (isLoggedIn)
                   Text(
-                    "Balance: ${userProvider.userData?.coins ?? 0} Rc\$",
+                    "Баланс: ${userProvider.userData?.coins ?? 0} RC",
                     style: const TextStyle(
-                      color: Colors.green,
+                      color: Color(0xFF4ECDC4),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -70,15 +86,67 @@ class TopBarWidget extends StatelessWidget {
               ],
             ),
           ),
-          if (currentUser != null && showLogoutButton)
+          if (isLoggedIn && showLogoutButton)
             IconButton(
-              icon: const Icon(Icons.logout, color: Colors.red),
+              icon: const Icon(Icons.exit_to_app_rounded, color: Color(0xFFE94560)),
               onPressed: () async {
                 await auth.signOut();
+                if (context.mounted) {
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    '/login',
+                    (route) => false,
+                  );
+                }
               },
             ),
         ],
       ),
+    );
+  }
+
+  Widget _buildAvatar(bool isLoading, bool isLoggedIn, bool hasAvatar, String? avatarUrl) {
+    if (isLoading) {
+      return const CircleAvatar(
+        radius: 30,
+        backgroundColor: Color(0xFF16213E),
+        child: SizedBox(
+          width: 22,
+          height: 22,
+          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFE94560)),
+        ),
+      );
+    }
+
+    if (hasAvatar) {
+      return CachedNetworkImage(
+        imageUrl: avatarUrl!,
+        imageBuilder: (context, imageProvider) => CircleAvatar(
+          radius: 30,
+          backgroundImage: imageProvider,
+          backgroundColor: const Color(0xFF16213E),
+        ),
+        placeholder: (context, url) => const CircleAvatar(
+          radius: 30,
+          backgroundColor: Color(0xFF16213E),
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFE94560)),
+          ),
+        ),
+        errorWidget: (context, url, error) => const CircleAvatar(
+          radius: 30,
+          backgroundColor: Color(0xFF16213E),
+          child: Icon(Icons.person_rounded, size: 35, color: Color(0xFFE94560)),
+        ),
+      );
+    }
+
+    return const CircleAvatar(
+      radius: 30,
+      backgroundColor: Color(0xFF16213E),
+      child: Icon(Icons.person_rounded, size: 35, color: Color(0xFFE94560)),
     );
   }
 }

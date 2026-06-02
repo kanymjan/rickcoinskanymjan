@@ -8,9 +8,9 @@ import 'package:ricoins/ui/showCartoonPage.dart';
 import '../app_navigation.dart';
 import '../components/character_info_card.dart';
 import '../components/top_bar_widget.dart';
-import '../models/btn_cartoon_model.dart';
+import '../model/btn_cartoon_model.dart';
 import '../services/char_api_service.dart';
-import '../states/user_provider.dart';
+import '../providers/user_provider.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -79,21 +79,34 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     final userProvider = context.watch<UserProvider>();
 
     return Scaffold(
-        backgroundColor: const Color.fromARGB(255, 233, 233, 233),
-        body: SafeArea(
-          child: Column(
-            children: [
-              const Spacer(),
-              TopBarWidget(showLogoutButton: true),
-              _buildSearchBar(userProvider),
-              const Spacer(),
-              _buildListViewCharacters(),
-              const Spacer(),
-              showListCartoon(),
-              const Spacer(),
-              _buildEarnCard()
-            ],
-
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFF1A1A2E),
+                Color(0xFF16213E),
+                Color(0xFF0F3460),
+              ],
+            ),
+          ),
+          child: SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 8),
+                TopBarWidget(showLogoutButton: true),
+                const SizedBox(height: 16),
+                _buildSearchBar(userProvider),
+                const SizedBox(height: 20),
+                _buildListViewCharacters(),
+                const SizedBox(height: 20),
+                showListCartoon(),
+                const SizedBox(height: 16),
+                _buildEarnCard(),
+                const SizedBox(height: 16),
+              ],
+            ),
           ),
         )
     );
@@ -102,17 +115,31 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   Widget _buildSearchBar(UserProvider userProvider) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      child: TextField(
-        controller: _searchController,
-        onChanged: _filterCharacters,
-        decoration: InputDecoration(
-          hintText: "Search character...",
-          prefixIcon: const Icon(Icons.search),
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
-            borderSide: BorderSide.none,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0xFFE94560).withOpacity(0.3),
+              blurRadius: 15,
+              offset: Offset(0, 5),
+            ),
+          ],
+        ),
+        child: TextField(
+          controller: _searchController,
+          onChanged: _filterCharacters,
+          style: TextStyle(color: Colors.white),
+          decoration: InputDecoration(
+            hintText: "Search character...",
+            hintStyle: TextStyle(color: Colors.white60),
+            prefixIcon: const Icon(Icons.search, color: Color(0xFFE94560)),
+            filled: true,
+            fillColor: Color(0xFF16213E),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: BorderSide.none,
+            ),
           ),
         ),
       ),
@@ -169,22 +196,28 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   }
   Widget _buildEarnCard() {
     return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFFE94560),
+            Color(0xFFFF6B9D),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
+            color: Color(0xFFE94560).withOpacity(0.4),
+            blurRadius: 20,
+            offset: Offset(0, 10),
           ),
         ],
       ),
       child: Column(
         children: [
-
-
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -194,93 +227,65 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                 child: Lottie.asset('assets/lottie/coin.json'),
               ),
               const SizedBox(width: 12),
-
               Expanded(
                 child: Text(
-                  "If you have not account\nfor earning rickcoins,\nyou can do it now!",
+                  "Start earning RiCoins now!\nJoin our platform and\ntrade with confidence.",
                   style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 14),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: Colors.white,
+                    height: 1.4,
+                  ),
                 ),
               ),
-
               GestureDetector(
                 onTap: () {
                   if (currentUser == null) {
                     Navigator.pushNamed(context, '/offerta');
                   }
                 },
-                child: const Icon(Icons.arrow_forward_ios, size: 16),
+                child: Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_forward_ios,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ],
           ),
-
-          const SizedBox(height: 12),
-
-
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
                 Navigator.pushNamed(context, AppNavigation.market);
               },
-              child: const Text('Открыть Market'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: Color(0xFFE94560),
+                padding: EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                elevation: 0,
+              ),
+              child: const Text(
+                'Open Market',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
             ),
           ),
         ],
       ),
     );
   }
-
-  // Widget _buildEarnCard() {
-  //   return Container(
-  //     margin: const EdgeInsets.all(16),
-  //     padding: const EdgeInsets.all(12),
-  //     decoration: BoxDecoration(
-  //       color: Colors.white,
-  //       borderRadius: BorderRadius.circular(24),
-  //       boxShadow: [
-  //         BoxShadow(
-  //           color: Colors.black12,
-  //           blurRadius: 10,
-  //         ),
-  //       ],
-  //     ),
-  //     child: Row(
-  //       children: [
-  //         SizedBox(
-  //           width: 100,
-  //           height: 100,
-  //           child: Lottie.asset('assets/lottie/coin.json'),
-  //         ),
-  //         const SizedBox(width: 16),
-  //         const Expanded(
-  //           child: Text(
-  //             "If you have not account \nfor earning rickkoins, \nyou can do it now!\nRead Uses Condition",
-  //             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-  //           ),
-  //         ),
-  //         GestureDetector(
-  //           onTap: () {
-  //             if (currentUser == null) {
-  //               Navigator.pushNamed(context, '/offerta');
-  //             } else {
-  //               ScaffoldMessenger.of(context).showSnackBar(
-  //                 const SnackBar(
-  //                   content: Text("You already \nhave an account!"),
-  //                 ),
-  //               );
-  //             }
-  //           },
-  //           child: const Icon(Icons.arrow_forward_ios, size: 16),
-  //         ),
-  //         ElevatedButton(
-  //           onPressed: () {
-  //             Navigator.pushNamed(context, AppNavigation.market);
-  //           },
-  //           child: Text('Открыть Market'),
-  //         )
-  //       ],
-  //     ),
-  //   );
-  // }
 }

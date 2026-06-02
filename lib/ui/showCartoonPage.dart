@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:ricoins/models/btn_cartoon_model.dart';
+import 'package:ricoins/model/btn_cartoon_model.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ShowCartoonPage extends StatefulWidget {
